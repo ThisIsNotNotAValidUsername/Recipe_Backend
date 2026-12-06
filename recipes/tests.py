@@ -24,6 +24,23 @@ class PlayerApiTests(TestCase):
         self.assertEqual(player.high_score, 0)
         self.assertEqual(response.json()["high_score"], 0)
 
+    def test_create_player_returns_existing_player_for_same_name(self):
+        first_response = self.create_player()
+        second_response = self.create_player()
+
+        self.assertEqual(first_response.status_code, 201)
+        self.assertEqual(second_response.status_code, 200)
+        self.assertEqual(second_response.json()["id"], first_response.json()["id"])
+        self.assertEqual(Player.objects.count(), 1)
+
+    def test_create_player_treats_different_name_casing_as_distinct(self):
+        first_response = self.create_player("Alice")
+        second_response = self.create_player("alice")
+
+        self.assertEqual(first_response.status_code, 201)
+        self.assertEqual(second_response.status_code, 201)
+        self.assertNotEqual(first_response.json()["id"], second_response.json()["id"])
+
     def test_create_player_rejects_empty_name(self):
         response = self.create_player("  ")
 

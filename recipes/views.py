@@ -30,10 +30,10 @@ def create_player(request):
     if len(name) > 150:
         return JsonResponse({"error": "Name must be 150 characters or fewer."}, status=400)
 
-    player = Player.objects.create(name=name)
+    player, created = Player.objects.get_or_create(name=name)
     return JsonResponse(
         {"id": player.pk, "name": player.name, "high_score": player.high_score},
-        status=201,
+        status=201 if created else 200,
     )
 
 

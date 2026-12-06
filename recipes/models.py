@@ -2,7 +2,7 @@ from django.db import models
 
 
 class Player(models.Model):
-    name = models.CharField(max_length=150)
+    name = models.CharField(max_length=150, unique=True)
     high_score = models.IntegerField(default=0)
 
     def __str__(self):
